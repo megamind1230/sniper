@@ -1,0 +1,29 @@
+#+title: sniper changelog
+#+author: megamind1230 <hassan24641@gmail.com>
+
+* [2026-12-01 Tue]
+
+** Added
+
+- Initial CopyQ-backed sniper implementation, replacing ~snapshot-rofi~.
+- ~sniper.js~: clipboard/image capture via CopyQ API, ~dialog()~ note window,
+  config-file parsing, ~.org~/~.md~/~.txt~ entry rendering, dedupe jump-to-line.
+- ~install.sh~ registers the CopyQ item-menu command; ~sniper~ wrapper provides
+  ~SNIPER_*~ env overrides.
+- ~config.example~ and GPL-3 ~LICENSE~.
+- Hyprland ~SUPER+ALT+S~ bind to =/home/dt/dev/sniper/sniper=.
+
+** Fixed
+
+- ByteArray arguments caused =Property 'string' is not a function= and
+  =Property 'substring' is not a function=; converted CLI args with ~str()~.
+- Empty env overrides no longer clobber config values.
+- CopyQ global shortcut never fired under Hyprland/XWayland; removed it and
+  rely on the compositor bind instead.
+- Stale registered command with =source({...})= replaced via
+  =./install.sh --force=.
+
+** Docs
+
+- Added ~README.org~, ~plans-and-todos.org~, ~bugs.org~, and ~changelog.org~;
+  removed the old ~README.md~.

@@ -1,0 +1,59 @@
+#+title: sniper plans and todos
+#+author: megamind1230 <hassan24641@gmail.com>
+
+Detailed steps taken to create sniper, plus remaining work.
+
+* Done
+
+- [X] Replace ~snapshot-rofi~ with a CopyQ-backed capture tool
+  - Drop rofi, cliphist, wl-paste, and xclip branches.
+  - Keep CopyQ as the clipboard manager and clipboard source.
+- [X] Add ~sniper.js~ as a CopyQ script
+  - Define globally callable helpers via ~source()~.
+  - Register an item-menu command with ~install.sh~.
+- [X] Capture dialog
+  - Use CopyQ ~dialog()~ as the snapshot window.
+  - Prefill the note field with the first line of clipboard text.
+  - Show an HTML image preview when an image is attached.
+- [X] Image handling
+  - Read ~image/png~ (or other ~image/*~) from clipboard or selected item.
+  - Copy bytes with ~execute('tee', path, null, data)~.
+  - Timestamped filenames with ~-1~, ~-2~ collision suffixes.
+  - Remove the saved image if the dialog is cancelled or the entry is a dedupe hit.
+- [X] Config
+  - KEY = VALUE file at =~/.config/sniper/config=, with =~/= expansion.
+  - Defaults preserve the old =~/org/inbox.org= paths.
+  - ~SNIPER_*~ overrides passed through the CLI wrapper.
+- [X] Entry rendering
+  - ~.org~: ~* caption~, ~[timestamp]~, ~[[file:path]]~.
+  - ~.md~: ~- caption~, ~> timestamp~, ~![](<path>)~.
+  - ~.txt~: plain caption, timestamp, path.
+- [X] Dedupe jump-to-line
+  - Match the exact rendered caption line.
+  - Open ~${terminal} -e ${editor} +LINE FILE~ instead of appending.
+- [X] Fix ByteArray argument bugs
+  - ~source(str(arguments[1]))~ in the wrapper.
+  - ~str(...)~ conversion for all config overrides.
+  - Ignore empty override values so config isn't clobbered.
+- [X] Fix the global keybinding problem
+  - CopyQ global shortcuts unavailable under Hyprland/XWayland.
+  - Bind ~SUPER+ALT+S~ in Hyprland Lua config.
+  - Remove CopyQ's global shortcut registration from ~install.sh~.
+- [X] Documentation
+  - GPL-3 ~LICENSE~ with author email.
+  - ~README.org~, ~bugs.org~, ~changelog.org~, ~plans-and-todos.org~.
+
+* In progress
+
+- [-] Dialog image preview depends on Qt rendering local ~file://~ images in
+  ~.label~. The fallback (filename text) works; a guaranteed large preview
+  would need a different dialog surface.
+
+* Todo
+
+- [ ] Optional: add an isolated CopyQ-session test harness with stubbed
+  ~dialog()~ and ~execute()~ as automated tests.
+- [ ] Optional: add runtime debug logs under =~/magnus/sniper/logs/=.
+- [ ] Optional: split ~sniper.js~ into smaller CopyQ-sourced modules for
+  config, rendering, and I/O (cleaner separation, more files).
+- [ ] Optional: add a ~.gitignore~ for logs, local config, and test artifacts.

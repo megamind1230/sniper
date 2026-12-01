@@ -1,0 +1,108 @@
+#+title: sniper
+#+author: megamind1230 <hassan24641@gmail.com>
+
+A stupid-simple capture tool for CopyQ: type a note, and optionally attach the
+image currently on your clipboard. Entries are appended to a plain text file in
+Org, Markdown, or plain text format.
+
+* Features
+
+- CopyQ scripting API for clipboard access (Wayland/X11, no cliphist,
+  wl-paste, or xclip branches). https://github.com/hluk/CopyQ
+- ~dialog()~ capture window, prefilled with copied text, with an image preview
+  when an image is attached.
+- Images are copied into a configurable directory with timestamped,
+  collision-safe filenames.
+- Plain-file append in ~.org~, ~.md~, or ~.txt~ style.
+- Exact-caption dedupe: opens the note file at the matching line instead of
+  duplicating the entry.
+- Item-menu action on selected CopyQ history items, including image items.
+
+* Tech stack
+
+- CopyQ 17+ scripting API: ~clipboard()~, ~hasClipboardFormat()~,
+  ~selectedItemsData()~, ~dialog()~, ~execute()~, ~dateString()~, ~settings~-free
+  config file parsing.
+- Qt Script (JavaScript-like) in ~sniper.js~.
+- POSIX shell wrappers: ~install.sh~ and ~sniper~.
+- Hyprland Lua keybinding (CopyQ global shortcuts do not register under
+  XWayland/Hyprland in this setup).
+
+* Install
+
+1. CopyQ must be running (~copyq~ in ~PATH~).
+2. Create the config: =cp config.example ~/.config/sniper/config= (optional ---
+   defaults match the old ~snapshot-rofi~ paths).
+3. Register the CopyQ command: =./install.sh=. This adds an item-menu action
+   named =sniper=. Re-run with =./install.sh --force= after moving the script.
+4. Bind the key in Hyprland:
+
+   #+begin_src lua
+   hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("/home/dt/dev/sniper/sniper"))
+   #+end_src
+
+   Reload with =hyprctl reload=.
+
+You can also run =./sniper= from a terminal; it talks to the same CopyQ script.
+
+* Use
+
+- Copy text, press the shortcut: the dialog is prefilled with it. Enter saves a
+  new entry.
+- Copy an image, press the shortcut: the image is saved to ~image_dir~, shown
+  as a preview in the dialog, and linked from the new entry. You can also
+  select an image item in CopyQ's history and run the =sniper= item-menu
+  action on it.
+- If the exact caption already exists in the note file, sniper opens
+  =${terminal} -e ${editor} +LINE FILE= at that line instead of duplicating it.
+- Cancelling the dialog removes a just-copied image, so no orphan files remain.
+
+* Config (~/.config/sniper/config~)
+
+| Key         | Default                 | Meaning                                      |
+|-------------+-------------------------+----------------------------------------------|
+| ~file~      | =~/org/inbox.org=       | note file to append to                       |
+| ~format~    | ~org~                   | ~org~, ~md~, or ~txt~                        |
+| ~image_dir~ | =~/org/imgs=            | where clipboard images are copied            |
+| ~terminal~  | ~foot~                  | terminal used for jump-to-line (needs ~-e~)  |
+| ~editor~    | ~nvim~                  | editor passed to the terminal                |
+| ~timestamp~ | ~yyyy-MM-dd ddd HH:mm~  | Qt ~dateString()~ format                     |
+
+Every key can also be overridden for a single =./sniper= invocation with
+~SNIPER_FILE~, ~SNIPER_FORMAT~, ~SNIPER_IMAGE_DIR~, ~SNIPER_TERMINAL~,
+~SNIPER_EDITOR~, ~SNIPER_TIMESTAMP~, and ~SNIPER_CONFIG~.
+
+* Entry formats
+
+#+begin_src org
+* note text
+[2026-12-01 Tue 10:42]
+[[file:/home/user/org/imgs/20261201-104215.png]]
+#+end_src
+
+#+begin_src markdown
+- note text
+> 2026-12-01 Tue 10:42
+![](</home/user/org/imgs/20261201-104215.png>)
+#+end_src
+
+* Known caveats
+
+- The preview relies on Qt rendering ~<img src="file://…">~ in CopyQ's dialog
+  label. If your Qt build ignores it, the saved filename is shown instead; the
+  capture itself still works.
+- CopyQ's own global shortcut is not used: this Hyprland session registers no
+  portal shortcuts, and CopyQ runs under XWayland. Use the Hyprland bind.
+- The old ~snapshot-rofi~ script is gone; rofi had no image preview.
+
+* Project structure
+
+- ~README.org~ --- this file: features, setup, usage, config, caveats.
+- ~plans-and-todos.org~ --- implementation steps and remaining work.
+- ~bugs.org~ --- current limitations and fixed bugs with their fixes.
+- ~changelog.org~ --- dated project history.
+- ~LICENSE~ --- GPL-3.0 with author email.
+- ~config.example~ --- sample =~/.config/sniper/config=.
+- ~install.sh~ --- registers the CopyQ item-menu command (idempotent).
+- ~sniper~ --- POSIX shell CLI wrapper with ~SNIPER_*~ env overrides.
+- ~sniper.js~ --- CopyQ script: config, capture dialog, image saving, rendering.

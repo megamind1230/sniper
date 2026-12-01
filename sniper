@@ -1,0 +1,32 @@
+#!/bin/sh
+# CLI entry point: opens the sniper capture dialog via the running CopyQ server.
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+script="$script_dir/sniper.js"
+
+if [ -n "${SNIPER_COPYQ_SESSION:-}" ]; then
+    set -- -s "$SNIPER_COPYQ_SESSION" eval --
+else
+    set -- eval --
+fi
+
+copyq "$@" '
+source(str(arguments[1]));
+sniper({
+    configPath: arguments[2],
+    file: arguments[3],
+    format: arguments[4],
+    image_dir: arguments[5],
+    terminal: arguments[6],
+    editor: arguments[7],
+    timestamp: arguments[8]
+});
+' "$script" \
+  "${SNIPER_CONFIG:-}" \
+  "${SNIPER_FILE:-}" \
+  "${SNIPER_FORMAT:-}" \
+  "${SNIPER_IMAGE_DIR:-}" \
+  "${SNIPER_TERMINAL:-}" \
+  "${SNIPER_EDITOR:-}" \
+  "${SNIPER_TIMESTAMP:-}"

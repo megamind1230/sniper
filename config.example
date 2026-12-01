@@ -1,0 +1,21 @@
+# sniper configuration
+# Copy this file to ~/.config/sniper/config and edit as needed.
+# Lines are KEY = VALUE; `~/` is expanded. Relative paths are resolved
+# against $HOME for `file`, and against the note file's directory for
+# `image_dir`.
+
+# Note file to append captures to.
+file = ~/org/inbox.org
+
+# Entry style: org, md or txt.
+format = org
+
+# Where pasted/clipboard images are copied.
+image_dir = ~/org/imgs
+
+# `${terminal} -e ${editor} +LINE FILE` is used when an entry already exists.
+terminal = foot
+editor = nvim
+
+# Qt dateString() format used in entries.
+timestamp = yyyy-MM-dd ddd HH:mm

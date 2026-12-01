@@ -1,0 +1,38 @@
+#+title: sniper bugs
+#+author: megamind1230 <hassan24641@gmail.com>
+
+Current bugs, limitations, and fixes.
+
+* Open / limitations
+
+- [-] Image preview in the capture dialog depends on Qt rendering
+  ~<img src="file://…">~ inside CopyQ's dialog ~.label~.
+  - Symptom: some Qt builds show only the attached filename; capture still
+    works and the image is still saved.
+  - Fix: use a notification with ~.icon~ set to the saved image, or replace the
+    dialog with a small preview-capable window if a guaranteed thumbnail is
+    needed.
+- [-] CopyQ global shortcuts are unavailable in this session.
+  - Symptom: ~copyq logs~ reports ~PORTAL SHORTCUTS QList()~; CopyQ runs under
+    XWayland while Hyprland is Wayland-native.
+  - Fix already applied: bind ~SUPER+ALT+S~ in Hyprland to run
+    =/home/dt/dev/sniper/sniper=. Do not rely on CopyQ's global shortcut.
+
+* Fixed
+
+- [X] =./sniper= failed with =TypeError: Property 'string' is not a function=.
+  - Cause: ~source(arguments[1])~ received a CopyQ ~ByteArray~.
+  - Fix: ~source(str(arguments[1]))~ in the wrapper, and ~str(...)~ for all
+    override values in ~sniperLoadConfig()~.
+- [X] Empty ~SNIPER_*~ environment values could overwrite config with empty
+  strings.
+  - Cause: an empty CLI argument is still a truthy ~ByteArray~ object.
+  - Fix: convert with ~str()~ first and assign only when non-empty.
+- [X] =Ctrl+Alt+S= froze kitty instead of opening sniper.
+  - Cause: CopyQ's X11 global shortcut grab never reached native Wayland apps.
+  - Fix: removed the CopyQ shortcut and added a Hyprland Lua bind for
+    ~SUPER+ALT+S~.
+- [X] Old registered CopyQ command stored =source({...})= instead of a path.
+  - Cause: ~JSON.stringify()~ was called on a ~ByteArray~ path.
+  - Fix: ~str(arguments[1])~ before ~JSON.stringify()~ in ~install.sh~, then
+    re-run with =./install.sh --force=.
